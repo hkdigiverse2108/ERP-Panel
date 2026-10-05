@@ -32,22 +32,39 @@ const BillReceipt = forwardRef<HTMLDivElement, { bill: PosOrderBase }>(({ bill }
   };
 
   return (
-    <div ref={ref} id="last-bill-print" className="mx-auto w-[80mm] max-w-[80mm] bg-white text-black p-2 font-mono text-[11px] leading-tight">
+    <div ref={ref} id="last-bill-print" className="mx-auto w-[80mm] max-w-[80mm] bg-white text-black p-2 font-mono text-[11px] leading-tight font-medium">
       <style>{`
         @page {
           size: 80mm auto;
           margin: 0;
         }
         @media print {
+          * {
+            color: #000000 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
           body {
             margin: 0 !important;
             padding: 0 !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
           #last-bill-print {
             width: 80mm !important;
             max-width: 80mm !important;
-            padding: 6px !important;
+            padding: 4px !important;
             margin: 0 auto !important;
+            color: #000000 !important;
+            font-weight: 600 !important;
+            -webkit-font-smoothing: antialiased !important;
+            text-rendering: geometricPrecision !important;
+          }
+          #last-bill-print * {
+            color: #000000 !important;
+            border-color: #000000 !important;
           }
         }
       `}</style>
@@ -67,6 +84,14 @@ const BillReceipt = forwardRef<HTMLDivElement, { bill: PosOrderBase }>(({ bill }
 
         <h3 className="mt-2 font-bold text-xs">{[RETURN_POS_ORDER_TYPE.REFUND, RETURN_POS_ORDER_TYPE.SALES_RETURN, POS_ORDER_STATUS.RETURNED, POS_ORDER_STATUS.PARTIALLY_RETURNED].includes(bill?.status) ? "Return Invoice" : [POS_ORDER_STATUS.HOLD].includes(bill?.status) ? "Hold BIll" : "Tax Invoice"}</h3>
       </div>
+
+      {/* Order Token Highlight */}
+      {bill?.tokenNumber ? (
+        <div className="my-1.5 py-1 px-2 border-2 border-dashed border-black text-center">
+          <div className="text-[9px] font-bold uppercase tracking-wider">Order Token No.</div>
+          <div className="text-xl font-black">#{bill.tokenNumber}</div>
+        </div>
+      ) : null}
 
       {/* Customer Meta */}
       <div className="flex flex-col gap-0.5 mb-2 text-[10px]">

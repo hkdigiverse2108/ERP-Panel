@@ -91,9 +91,13 @@ export const Mutations = {
   useDeleteMaterialConsumption: () => useMutations<string, void>([KEYS.MATERIAL_CONSUMPTION.DELETE, KEYS.MATERIAL_CONSUMPTION.BASE], (id) => Delete(`${URL_KEYS.MATERIAL_CONSUMPTION.BASE}/${id}`)),
 
   //*************** POS **************** */
-  useAddPosOrder: () => useMutations<AddPosProductOrderPayload, PosProductOrderDataResponse>([KEYS.POS.ADD, KEYS.POS.BASE, KEYS.POS.HOLD_ORDER, KEYS.POS_ORDER.BASE, KEYS.POS_CASH_REGISTER.DETAILS, KEYS.POS_ORDER.DROPDOWN, KEYS.POS_CREDIT_NOTE.DROPDOWN], (input) => Post(URL_KEYS.POS.ADD, input)),
-  useEditPosOrder: () => useMutations<EditPosProductOrderPayload, PosProductOrderDataResponse>([KEYS.POS.EDIT, KEYS.POS.BASE, KEYS.POS.HOLD_ORDER, KEYS.POS_ORDER.BASE, KEYS.POS_CASH_REGISTER.DETAILS, KEYS.POS_ORDER.DROPDOWN], (input) => Put(URL_KEYS.POS.EDIT, input)),
-  useDeletePosOrder: () => useMutations<string, void>([KEYS.POS.DELETE, KEYS.POS.BASE, KEYS.POS.HOLD_ORDER, KEYS.POS_CASH_REGISTER.DETAILS, KEYS.POS_ORDER.DROPDOWN], (id) => Delete(`${URL_KEYS.POS.BASE}/${id}`)),
+  useAddPosOrder: () => useMutations<AddPosProductOrderPayload, PosProductOrderDataResponse>([KEYS.POS.ADD, KEYS.POS.BASE, KEYS.POS.HOLD_ORDER, KEYS.POS_ORDER.BASE, KEYS.POS_CASH_REGISTER.DETAILS, KEYS.POS_ORDER.DROPDOWN, KEYS.POS_CREDIT_NOTE.DROPDOWN, KEYS.POS_ORDER.KOT_ORDERS], (input) => Post(URL_KEYS.POS.ADD, input)),
+  useEditPosOrder: () => useMutations<EditPosProductOrderPayload, PosProductOrderDataResponse>([KEYS.POS.EDIT, KEYS.POS.BASE, KEYS.POS.HOLD_ORDER, KEYS.POS_ORDER.BASE, KEYS.POS_CASH_REGISTER.DETAILS, KEYS.POS_ORDER.DROPDOWN, KEYS.POS_ORDER.KOT_ORDERS], (input) => Put(URL_KEYS.POS.EDIT, input)),
+  useDeletePosOrder: () => useMutations<string, void>([KEYS.POS.DELETE, KEYS.POS.BASE, KEYS.POS.HOLD_ORDER, KEYS.POS_CASH_REGISTER.DETAILS, KEYS.POS_ORDER.DROPDOWN, KEYS.POS_ORDER.KOT_ORDERS], (id) => Delete(`${URL_KEYS.POS.BASE}/${id}`)),
+  useUpdateKotStatus: () => useMutations<{ id: string; kotStatus: string }, any>([KEYS.POS_ORDER.EDIT, KEYS.POS_ORDER.KOT_ORDERS, KEYS.POS_ORDER.BASE], ({ id, kotStatus }) => Put(`${URL_KEYS.POS_ORDER.KOT_STATUS}/${id}`, { kotStatus })),
+  useUpdateKotItemStatus: () => useMutations<{ id: string; itemIndex: number; isPrepared: boolean }, any>([KEYS.POS_ORDER.EDIT, KEYS.POS_ORDER.KOT_ORDERS, KEYS.POS_ORDER.BASE], ({ id, itemIndex, isPrepared }) => Put(`${URL_KEYS.POS_ORDER.KOT_ITEM_STATUS}/${id}`, { itemIndex, isPrepared })),
+  useCreateFestivalEvent: () => useMutations<any, any>([KEYS.POS_ORDER.ADD, KEYS.POS_ORDER.FESTIVAL_EVENTS, KEYS.POS_ORDER.FESTIVAL_TAGS, KEYS.POS_ORDER.FESTIVAL_ANALYTICS], (input) => Post(URL_KEYS.POS_ORDER.FESTIVAL_EVENT_ADD, input)),
+  useDeleteFestivalEvent: () => useMutations<string, void>([KEYS.POS_ORDER.DELETE, KEYS.POS_ORDER.FESTIVAL_EVENTS, KEYS.POS_ORDER.FESTIVAL_TAGS, KEYS.POS_ORDER.FESTIVAL_ANALYTICS], (id) => Delete(URL_KEYS.POS_ORDER.FESTIVAL_EVENT_DELETE(id))),
 
   // ************ POS Payment ************
   useAddPosPayment: () => useMutations<AddPosPaymentPayload, void>([KEYS.POS_PAYMENT.ADD, KEYS.POS_PAYMENT.BASE, KEYS.POS_ORDER.DROPDOWN, KEYS.POS_CREDIT_NOTE.DROPDOWN, KEYS.SUPPLIER_BILL.DROPDOWN], (input) => Post(URL_KEYS.POS_PAYMENT.ADD, input)),

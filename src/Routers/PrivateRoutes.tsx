@@ -53,7 +53,6 @@ const PrivateRoutes = () => {
     if (parent.view && parent.children?.length) {
       return parent?.children?.some((child) => {
         const childTab = normalizeTabName(child?.tabName || "");
-
         if (childTab !== routeTab) return false;
 
         return isAddEdit ? child.add || child.edit : child.view;

@@ -206,6 +206,10 @@ export const KEYS = {
     ADD: "pos-order-add",
     EDIT: "pos-order-edit",
     DELETE: "pos-order-delete",
+    KOT_ORDERS: "pos-order-kot-orders",
+    FESTIVAL_TAGS: "pos-order-festival-tags",
+    FESTIVAL_EVENTS: "pos-order-festival-events",
+    FESTIVAL_ANALYTICS: "pos-order-festival-analytics",
   },
   POS_PAYMENT: {
     BASE: "pos-payment",

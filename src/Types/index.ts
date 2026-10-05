@@ -57,3 +57,4 @@ export * from "./StockTransfer";
 export * from "./ReportFormat";
 export * from "./Messenger";
 export * from "./MetaWhatsApp";
+export * from "./Festival";

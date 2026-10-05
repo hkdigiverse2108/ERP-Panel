@@ -91,6 +91,8 @@ export const ROUTES = {
     ORDER_LIST: "/pos/order-list",
     CREDIT_NOTE: "/pos/credit-note",
     SALES_REGISTER: "/pos/sales-register",
+    KOT: "/pos/kot",
+    FESTIVAL_ANALYTICS: "/pos/festival-analytics",
   },
   SUPPLIER_BILL: {
     BASE: "/supplier-bill",

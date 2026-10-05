@@ -11,6 +11,7 @@ import { DateConfig, GetChangedFields, RemoveEmptyFields } from "../../../Utils"
 import { usePagePermission } from "../../../Utils/Hooks";
 import { SalesOrderFormSchema } from "../../../Utils/ValidationSchemas";
 import { SalesOrderDetails, SalesOrderTabs } from "../../../Components/Sales";
+import CustomerForm from "../../../Components/POS/New/PosBody/CustomerForm";
 
 const SalesOrderForm = () => {
   const location = useLocation();
@@ -170,26 +171,29 @@ const SalesOrderForm = () => {
       <Box sx={{ p: { xs: 2, md: 3 }, mb: 8 }}>
         <Formik<SalesOrderFormValues> initialValues={initialValues} validationSchema={SalesOrderFormSchema} onSubmit={handleSubmit} enableReinitialize={isEditing} validateOnMount>
           {({ setFieldValue, dirty, isValid, resetForm }) => (
-            <Form noValidate>
-              <CommonSummaryWatcher summaryKey="transactionSummary" priceKey="price" hasAdditionalCharges />
-              <Grid container spacing={2}>
-                <Box sx={{ display: "grid", gap: 2, width: "100%" }}>
-                  <CommonCard title="Sales Order Details" grid={{ xs: 12 }}>
-                    <SalesOrderDetails isEditing={isEditing} />
-                  </CommonCard>
+            <>
+              <Form noValidate>
+                <CommonSummaryWatcher summaryKey="transactionSummary" priceKey="price" hasAdditionalCharges />
+                <Grid container spacing={2}>
+                  <Box sx={{ display: "grid", gap: 2, width: "100%" }}>
+                    <CommonCard title="Sales Order Details" grid={{ xs: 12 }}>
+                      <SalesOrderDetails isEditing={isEditing} />
+                    </CommonCard>
 
-                  <CommonCard hideDivider grid={{ xs: 12 }}>
-                    <SalesOrderTabs emptyRow={emptyRow} isEditing={isEditing} />
-                  </CommonCard>
+                    <CommonCard hideDivider grid={{ xs: 12 }}>
+                      <SalesOrderTabs emptyRow={emptyRow} isEditing={isEditing} />
+                    </CommonCard>
 
-                  <CommonCard grid={{ xs: 12 }} hideDivider>
-                    <CommonAdditionalChargeSection />
-                  </CommonCard>
-                </Box>
+                    <CommonCard grid={{ xs: 12 }} hideDivider>
+                      <CommonAdditionalChargeSection />
+                    </CommonCard>
+                  </Box>
 
-                <CommonBottomActionBar save={isEditing} clear={!isEditing} disabled={!dirty || !isValid} isLoading={isEditLoading || isAddLoading} onClear={() => (isEditing ? navigate(-1) : resetForm({ values: initialValues }))} onSave={() => setFieldValue("_submitAction", "save")} onSaveAndNew={() => setFieldValue("_submitAction", "saveAndNew")} />
-              </Grid>
-            </Form>
+                  <CommonBottomActionBar save={isEditing} clear={!isEditing} disabled={!dirty || !isValid} isLoading={isEditLoading || isAddLoading} onClear={() => (isEditing ? navigate(-1) : resetForm({ values: initialValues }))} onSave={() => setFieldValue("_submitAction", "save")} onSaveAndNew={() => setFieldValue("_submitAction", "saveAndNew")} />
+                </Grid>
+              </Form>
+              <CustomerForm onSuccess={(id) => setFieldValue("customerId", id)} />
+            </>
           )}
         </Formik>
       </Box>

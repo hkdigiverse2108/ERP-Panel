@@ -154,6 +154,8 @@ export const PAGE_TITLE = {
     ORDER_LIST: "Order List",
     CREDIT_NOTE: "Credit Note",
     SALES_REGISTER: "sales Register",
+    KOT: "kot",
+    FESTIVAL_ANALYTICS: "Festival Analytics",
   },
   CRM: {
     BASE: "CRM",

@@ -11,7 +11,6 @@ import { Queries } from "../../../Api";
 import { GenerateOptions, DateConfig } from "../../../Utils";
 import { useAppDispatch } from "../../../Store/hooks";
 import { setCustomerModal } from "../../../Store/Slices/ModalSlice";
-import CustomerForm from "../../POS/New/PosBody/CustomerForm";
 
 const SalesOrderDetails = ({ isEditing }: { isEditing: boolean }) => {
   const { values, setFieldValue } = useFormikContext<SalesOrderFormValues>();
@@ -109,7 +108,7 @@ const SalesOrderDetails = ({ isEditing }: { isEditing: boolean }) => {
       <Grid size={{ xs: 12, md: 3 }} container spacing={2}>
         <CommonValidationSelect name="customerId" label="Select Customer" required options={GenerateOptions(customers)} isLoading={isCustomerLoading || isCustomerFetching} grid={{ xs: 10 }} />
         <Grid size={{ xs: 2 }} display="flex" alignItems="center" justifyContent="center">
-          <CommonButton size="small" onClick={() => dispatch(setCustomerModal({ open: true, data: null }))} sx={{ minWidth: 40, p: 0, mt: 3 }} variant="contained">
+          <CommonButton type="button" size="small" onClick={() => dispatch(setCustomerModal({ open: true, data: null }))} sx={{ minWidth: 40, p: 0, mt: 3 }} variant="contained">
             <AddBoxIcon />
           </CommonButton>
         </Grid>
@@ -263,7 +262,6 @@ const SalesOrderDetails = ({ isEditing }: { isEditing: boolean }) => {
       </Grid>
 
       <AddressSelectionModal isOpen={Boolean(modalType)} onClose={() => setModalType(null)} addresses={selectedCustomer?.address || []} onSelect={handleAddressSelect} selectedAddressId={modalType === "billing" ? values.billingAddress : values.shippingAddress} title={modalType === "billing" ? "Select Billing Address" : "Select Shipping Address"} />
-      <CustomerForm onSuccess={(id) => setFieldValue("customerId", id)} />
     </Grid>
   );
 };

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type FC } from "react";
+import { createPortal } from "react-dom";
 import type { CommonModalProps } from "../../../Types";
 
 const CommonModal: FC<CommonModalProps> = ({ isOpen, onClose, children, className, showCloseButton = true, isFullscreen = false, title, subTitle }) => {
@@ -29,7 +30,7 @@ const CommonModal: FC<CommonModalProps> = ({ isOpen, onClose, children, classNam
 
   const contentClasses = isFullscreen ? "w-full h-full" : "relative w-full rounded-xl bg-white dark:bg-gray-900";
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 flex items-center justify-center overflow-y-auto modal z-999">
       {!isFullscreen && <div className="fixed inset-0 h-full w-full bg-gray-400/50 backdrop-blur-none" onClick={onClose}></div>}
       <div ref={modalRef} className={`${contentClasses} ${className} px-3 py-4 sm:p-5 m-2 sm:m-5`} onClick={(e) => e.stopPropagation()}>
@@ -50,7 +51,8 @@ const CommonModal: FC<CommonModalProps> = ({ isOpen, onClose, children, classNam
           <div className="max-h-155! overflow-y-auto custom-scrollbar">{children}</div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

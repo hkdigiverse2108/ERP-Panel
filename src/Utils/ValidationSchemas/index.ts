@@ -44,12 +44,15 @@ export const PhoneValidation = (label = "Phone No", options?: { requiredCountryC
   Yup.object({
     countryCode: Validation("string", "Country code", {
       required: options?.requiredCountryCode ?? true,
-    }),
+    }).nullable(),
 
     phoneNo: Validation("string", label, {
       required: options?.requiredNumber ?? true,
-      extraRules: (s) => s.trim().matches(/^[0-9]{10}$/, "Phone number must be 10 digits"),
-    }),
+      extraRules: (s) =>
+        (options?.requiredNumber ?? true)
+          ? s.trim().matches(/^[0-9]{10}$/, "Phone number must be 10 digits")
+          : s.trim().matches(/^[0-9]{10}$/, { message: "Phone number must be 10 digits", excludeEmptyString: true }),
+    }).nullable(),
   });
 
 // Signin
@@ -213,7 +216,7 @@ export const WeightScaleFormSchema = Yup.object({
 export const CustomerFormSchema = Yup.object({
   firstName: Validation("string", "First Name"),
   lastName: Validation("string", "Last Name"),
-  email: Validation("string", "Email", { required: false }),
+  email: Validation("string", "Email", { required: false }).nullable(),
   phoneNo: PhoneValidation("Phone No", {
     requiredNumber: false,
     requiredCountryCode: false,
@@ -222,16 +225,16 @@ export const CustomerFormSchema = Yup.object({
     requiredNumber: false,
     requiredCountryCode: false,
   }),
-  dob: Validation("string", "Date Of Birth", { required: false }),
+  dob: Validation("string", "Date Of Birth", { required: false }).nullable(),
   address: Yup.object({
-    addressLine1: Validation("string", "Address", { required: false }),
-    country: Validation("string", "Country", { required: false }),
-    state: Validation("string", "State", { required: false }),
-    city: Validation("string", "City", { required: false }),
+    addressLine1: Validation("string", "Address", { required: false }).nullable(),
+    country: Validation("string", "Country", { required: false }).nullable(),
+    state: Validation("string", "State", { required: false }).nullable(),
+    city: Validation("string", "City", { required: false }).nullable(),
     pinCode: Validation("string", "Pin Code", {
       required: false,
-      extraRules: (s) => s.matches(/^[0-9]{5,6}$/, "Invalid Pin Code"),
-    }),
+      extraRules: (s) => s.matches(/^[0-9]{5,6}$/, { message: "Invalid Pin Code", excludeEmptyString: true }),
+    }).nullable(),
   }).nullable(),
 });
 

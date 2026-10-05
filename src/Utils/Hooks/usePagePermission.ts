@@ -33,7 +33,6 @@ export const usePagePermission = (pageName: string) => {
     if (parent.view && parent.children?.length) {
       parent.children?.forEach((child) => {
         const childKey = normalize(child?.tabName || "");
-
         if (childKey === pageKey) {
           result.view = !!child.view;
           result.add = !!child.add;

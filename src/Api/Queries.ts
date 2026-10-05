@@ -121,6 +121,10 @@ export const Queries = {
   useGetPosOrderById: (id?: string, enabled?: boolean) => useQueries<PosOrderByIdResponse>([KEYS.POS_ORDER.BY_ID, id], () => Get(`${URL_KEYS.POS_ORDER.BASE}/${id}`), { enabled: enabled, staleTime: 0, refetchOnWindowFocus: false, retry: 1 }),
   useGetLastPosOrder: (params?: Params, enabled?: boolean) => useQueries<PosOrderApiResponse>([KEYS.POS_ORDER.BASE, params], () => Get(URL_KEYS.POS_ORDER.ALL, params), { enabled: enabled }),
   useGetPosOrderDropdown: (params?: Params, enabled?: boolean) => useQueries<PosOrderDropdownApiResponse>([KEYS.POS_ORDER.DROPDOWN, KEYS.POS_ORDER.BASE, params], () => Get(URL_KEYS.POS_ORDER.DROPDOWN, params), { enabled: enabled, staleTime: 0, refetchOnWindowFocus: false, retry: 1 }),
+  useGetKotOrders: (params?: Params, enabled: boolean = true) => useQueries<any>([KEYS.POS_ORDER.KOT_ORDERS, params], () => Get(URL_KEYS.POS_ORDER.KOT_ORDERS, params), { enabled, refetchInterval: 10000, staleTime: 5000 }),
+  useGetFestivalTags: (enabled: boolean = true) => useQueries<any>([KEYS.POS_ORDER.FESTIVAL_TAGS], () => Get(URL_KEYS.POS_ORDER.FESTIVAL_TAGS), { enabled }),
+  useGetFestivalEvents: (params?: Params, enabled: boolean = true) => useQueries<any>([KEYS.POS_ORDER.FESTIVAL_EVENTS, params], () => Get(URL_KEYS.POS_ORDER.FESTIVAL_EVENTS, params), { enabled }),
+  useGetFestivalAnalytics: (params?: Params, enabled: boolean = true) => useQueries<any>([KEYS.POS_ORDER.FESTIVAL_ANALYTICS, params], () => Get(URL_KEYS.POS_ORDER.FESTIVAL_ANALYTICS, params), { enabled }),
 
   //*************** POS Customer Detail **************** */
   useGetPosCustomerDetail: (id?: string, enabled?: boolean) => useQueries<PosCustomerDetailApiResponse>([KEYS.POS.CUSTOMER_DETAIL, id], () => Get(`${URL_KEYS.POS.CUSTOMER_DETAIL}/${id}`), { enabled: enabled }),

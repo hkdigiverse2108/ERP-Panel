@@ -37,8 +37,10 @@ export const NavItems: NavItem[] = [
     children: [
       { name: PAGE_TITLE.POS.NEW, path: ROUTES.POS.NEW },
       { name: PAGE_TITLE.POS.ORDER_LIST, path: ROUTES.POS.ORDER_LIST },
+      { name: PAGE_TITLE.POS.KOT, path: ROUTES.POS.KOT },
       { name: PAGE_TITLE.POS.CREDIT_NOTE, path: ROUTES.POS.CREDIT_NOTE },
       { name: PAGE_TITLE.POS.SALES_REGISTER, path: ROUTES.POS.SALES_REGISTER },
+      { name: PAGE_TITLE.POS.FESTIVAL_ANALYTICS, path: ROUTES.POS.FESTIVAL_ANALYTICS },
     ],
   },
   {

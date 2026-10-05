@@ -39,6 +39,8 @@ import StockVerificationForm from "../Pages/Inventory/StockVerification/StockVer
 import CreditNoteList from "../Pages/POS/CreditNote";
 import NewPos from "../Pages/POS/New";
 import OrderList from "../Pages/POS/OrderList";
+import KitchenDisplay from "../Pages/POS/Kot";
+import FestivalAnalytics from "../Pages/POS/FestivalAnalytics";
 import SalesRegister from "../Pages/POS/SalesRegister";
 import PurchaseOrder from "../Pages/Purchase/PurchaseOrder";
 import PurchaseOrderForm from "../Pages/Purchase/PurchaseOrder/PurchaseOrderForm";
@@ -119,7 +121,9 @@ export const PageRoutes = [
 
   { path: ROUTES.POS.NEW, name: PAGE_TITLE.POS.BASE, element: <NewPos /> },
   { path: ROUTES.POS.ORDER_LIST, name: PAGE_TITLE.POS.ORDER_LIST, element: <OrderList /> },
+  { path: ROUTES.POS.KOT, name: PAGE_TITLE.POS.KOT, element: <KitchenDisplay /> },
   { path: ROUTES.POS.CREDIT_NOTE, name: PAGE_TITLE.POS.CREDIT_NOTE, element: <CreditNoteList /> },
+  { path: ROUTES.POS.FESTIVAL_ANALYTICS, name: PAGE_TITLE.POS.FESTIVAL_ANALYTICS, element: <FestivalAnalytics /> },
 
   { path: ROUTES.RECIPE.BASE, name: PAGE_TITLE.INVENTORY.RECIPE.BASE, element: <Recipe /> },
   { path: ROUTES.RECIPE.ADD_EDIT, name: PAGE_TITLE.INVENTORY.RECIPE.BASE, element: <RecipeForm /> },

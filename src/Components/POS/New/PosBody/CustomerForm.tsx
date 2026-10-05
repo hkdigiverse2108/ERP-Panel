@@ -53,10 +53,19 @@ const CustomerForm = ({ onSuccess }: { onSuccess?: (customerId: string) => void 
   const handleClose = () => dispatch(setCustomerModal({ open: false, data: null }));
 
   const handleSubmit = (values: ContactFormFormikValues, { resetForm }: FormikHelpers<ContactFormFormikValues>) => {
-    const payload = {
+    const cleanedAddress = RemoveEmptyFields(values.address || {});
+    const payload: any = {
       ...values,
-      address: values.address ? [RemoveEmptyFields(values.address)] : [],
+      address: Object.keys(cleanedAddress).length > 0 ? [cleanedAddress] : [],
     };
+
+    if (!payload.phoneNo?.phoneNo) {
+      delete payload.phoneNo;
+    }
+    if (!payload.whatsappNo?.phoneNo) {
+      delete payload.whatsappNo;
+    }
+
     const handleSuccess = (resData?: any) => {
       resetForm();
       dispatch(setCustomerModal({ open: false, data: null }));

@@ -90,6 +90,8 @@ export interface PosProductOrderItem {
   additionalDiscountAmount: number;
   unitCost: number;
   netAmount: number;
+  notes?: string;
+  isPrepared?: boolean;
 }
 
 export interface MultiplePaymentType {

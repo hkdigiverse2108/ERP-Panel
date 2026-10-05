@@ -11,6 +11,12 @@ export interface PosOrderFormValues {
   isActive: boolean;
   companyId: CompanyBase;
   orderNo: string;
+  tokenNumber?: number;
+  kotStatus?: "pending" | "preparing" | "ready" | "delivered" | "cancelled";
+  tableNumber?: string;
+  cookingNotes?: string;
+  kotPreparedAt?: string | Date;
+  kotDeliveredAt?: string | Date;
   customerId: ContactBase;
   orderType: string;
   salesManId: EmployeeBase;
