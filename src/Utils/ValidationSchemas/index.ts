@@ -510,7 +510,11 @@ export const CardDetailsSchema = Yup.object({
 export const PosPaymentFormSchema = Yup.object({
   voucherType: Validation("string", "Voucher Type"),
   paymentType: Validation("string", "Payment Type"),
-  partyId: Validation("string", "Party Name"),
+  partyId: Yup.string().when("voucherType", {
+    is: (voucherType: string) => voucherType === "sales" || voucherType === VOUCHER_TYPE[0].value,
+    then: (schema) => schema.required("Party Name is required"),
+    otherwise: (schema) => schema.notRequired().nullable(),
+  }),
   posOrderId: Yup.string().when(["voucherType", "paymentType"], {
     is: (voucherType: string, paymentType: string) => voucherType === VOUCHER_TYPE[0].value && paymentType === PAYMENT_TYPE[1].value,
     then: (schema) => schema.required("Sales is required"),
@@ -813,7 +817,7 @@ export const ReciptFormSchema = Yup.object({
 });
 
 export const ExpenseFormSchema = Yup.object({
-  partyId: Validation("string", "Party"),
+  partyId: Validation("string", "Party", { required: false }),
   image: Validation("string", "Image", { required: false }),
   fromDate: Validation("string", "Date"),
   amount: Validation("number", "Amount"),

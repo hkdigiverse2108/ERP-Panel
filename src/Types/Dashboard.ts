@@ -87,8 +87,12 @@ export interface TopCouponsApiResponse extends MessageStatus {
 
 export interface ReceivableBase {
   customerName: string;
+  customerPhone?: string;
   date: string;
+  dueDate?: string;
   invoiceNo: string;
+  totalAmount?: number;
+  paidAmount?: number;
   pendingAmount: number;
   type: string;
   _id: string;

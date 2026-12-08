@@ -112,16 +112,17 @@ const CompanyForm = () => {
     const { selectedFiles } = useAppSelector((state) => state.modal);
     const dispatch = useAppDispatch();
 
-    const { setFieldValue } = useFormikContext<T>();
+    const { setFieldValue, setFieldTouched } = useFormikContext<T>();
 
     useEffect(() => {
       if (!selectedFiles[0] || !activeKey) return;
 
-      setFieldValue(activeKey, selectedFiles[0]);
+      setFieldValue(activeKey, selectedFiles[0], true);
+      setFieldTouched(activeKey, true, false);
 
       dispatch(setSelectedFiles([]));
       clearActiveKey();
-    }, [selectedFiles, activeKey, setFieldValue, dispatch, clearActiveKey]);
+    }, [selectedFiles, activeKey, setFieldValue, setFieldTouched, dispatch, clearActiveKey]);
 
     return null;
   };

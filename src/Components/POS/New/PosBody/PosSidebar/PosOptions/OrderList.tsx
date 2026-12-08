@@ -55,7 +55,10 @@ const OrderList = () => {
     CommonObjectPropertyColumn<PosOrderBase>("createdAt", "createdAt", [], { headerName: "Date", flex: 1, minWidth: 100, type: "date" }),
     CommonObjectPropertyColumn<PosOrderBase>("customerId", "customerId", ["firstName", "lastName"], { headerName: "Customer Name", flex: 1, minWidth: 150 }),
     CommonObjectPropertyColumn<PosOrderBase>("customer No.", "customerId.phoneNo", ["countryCode", "phoneNo"], { headerName: "Customer No.", width: 150, type: "phone" }),
-    { field: "totalAmount", headerName: "Total Amount", width: 120 },
+    { field: "totalAmount", headerName: "Total Amount", width: 110, renderCell: (params) => `₹${params.row.totalAmount ?? 0}` },
+    { field: "paidAmount", headerName: "Paid / Token", width: 110, renderCell: (params) => `₹${params.row.paidAmount ?? 0}` },
+    { field: "dueAmount", headerName: "Due / Balance", width: 110, renderCell: (params) => `₹${params.row.dueAmount ?? 0}` },
+    CommonObjectPropertyColumn<PosOrderBase>("paymentStatus", "paymentStatus", [], { headerName: "Status", width: 100, type: "format" }),
     CommonObjectPropertyColumn<PosOrderBase>("paymentMethod", "paymentMethod", [], { headerName: "Payment Mode", width: 120, type: "format" }),
     CommonObjectPropertyColumn<PosOrderBase>("orderType", "orderType", [], { headerName: "Order Type", flex: 1, minWidth: 120, type: "format" }),
     CommonActionColumn<PosOrderBase>({

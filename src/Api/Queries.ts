@@ -191,7 +191,7 @@ export const Queries = {
   useGetDashboardLeastSellingProducts: (params?: Params) => useQueries<LeastSellingProductsApiResponse>([KEYS.DASHBOARD.LEAST_SELLING_PRODUCTS, params], () => Get(URL_KEYS.DASHBOARD.LEAST_SELLING_PRODUCTS, params)),
   useGetDashboardTopExpenses: (params?: Params) => useQueries<TopExpensesApiResponse>([KEYS.DASHBOARD.TOP_EXPENSES, params], () => Get(URL_KEYS.DASHBOARD.TOP_EXPENSES, params)),
   useGetDashboardTopCoupons: (params?: Params) => useQueries<TopCouponsApiResponse>([KEYS.DASHBOARD.TOP_COUPONS, params], () => Get(URL_KEYS.DASHBOARD.TOP_COUPONS, params)),
-  useGetDashboardReceivable: (params?: Params) => useQueries<ReceivableApiResponse>([KEYS.DASHBOARD.RECEIVABLE, params], () => Get(URL_KEYS.DASHBOARD.RECEIVABLE, params)),
+  useGetDashboardReceivable: (params?: Params, enabled?: boolean) => useQueries<ReceivableApiResponse>([KEYS.DASHBOARD.RECEIVABLE, params], () => Get(URL_KEYS.DASHBOARD.RECEIVABLE, params), { enabled: enabled ?? true }),
   useGetDashboardPayable: (params?: Params) => useQueries<PayableApiResponse>([KEYS.DASHBOARD.PAYABLE, params], () => Get(URL_KEYS.DASHBOARD.PAYABLE, params)),
   useGetDashboardTopCustomers: (params?: Params) => useQueries<TopCustomersApiResponse>([KEYS.DASHBOARD.TOP_CUSTOMERS, params], () => Get(URL_KEYS.DASHBOARD.TOP_CUSTOMERS, params)),
   useGetDashboardCategoryWiseCustomersCount: (params?: Params) => useQueries<CategoryWiseCustomersCountApiResponse>([KEYS.DASHBOARD.CATEGORY_WISE_CUSTOMERS_COUNT, params], () => Get(URL_KEYS.DASHBOARD.CATEGORY_WISE_CUSTOMERS_COUNT, params)),

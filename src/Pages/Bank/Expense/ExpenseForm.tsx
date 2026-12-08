@@ -97,7 +97,7 @@ const ExpenseForm = () => {
                 <Grid container spacing={2}>
                   <CommonCard title="Expense Details" grid={{ xs: 12 }}>
                     <Grid container spacing={2} sx={{ p: 2 }}>
-                      <CommonValidationSelect name="partyId" label="Party" required isLoading={contactDataLoading} options={GenerateOptions(contactData?.data)} grid={{ xs: 12, md: 4 }} />
+                      <CommonValidationSelect name="partyId" label="Party (Optional)" isLoading={contactDataLoading} options={GenerateOptions(contactData?.data)} grid={{ xs: 12, md: 4 }} />
                       <CommonValidationSelect name="type" label="Expense Type" grid={{ xs: 12, md: 4 }} options={EXPENSE_TYPE_OPTIONS} required />
                       <CommonValidationDatePicker name="fromDate" label="Expense Date" required grid={{ xs: 12, md: 4 }} />
                       <CommonValidationTextField name="amount" label="Amount" grid={{ xs: 12, md: 4 }} maxDigits={10} required />

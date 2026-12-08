@@ -5,13 +5,15 @@ import { Grid } from "@mui/material";
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Mutations } from "../../../Api";
 import { CommonButton, ShowNotification } from "../../../Attribute";
-import { useAppSelector } from "../../../Store/hooks";
+import { useAppDispatch, useAppSelector } from "../../../Store/hooks";
+import { setSelectedFiles, setUploadModal } from "../../../Store/Slices/ModalSlice";
 
 const DropzoneWithPreview = () => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const { isUploadModal } = useAppSelector((state) => state.modal);
+  const dispatch = useAppDispatch();
 
   const { mutate: uploadImage, isPending } = Mutations.useUpload();
 
@@ -67,7 +69,14 @@ const DropzoneWithPreview = () => {
     files.forEach((file) => formData.append(isImageMode ? "images" : "pdf", file));
 
     uploadImage(formData, {
-      onSuccess: () => handleClear(),
+      onSuccess: (res: any) => {
+        handleClear();
+        const uploaded = isImageMode ? res?.data?.images : res?.data?.pdfs;
+        if (uploaded && uploaded.length > 0) {
+          dispatch(setSelectedFiles(uploaded));
+          dispatch(setUploadModal({ open: false, type: isUploadModal.type }));
+        }
+      },
     });
   };
 

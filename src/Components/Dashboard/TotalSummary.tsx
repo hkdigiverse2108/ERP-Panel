@@ -1,14 +1,17 @@
 import { CircularProgress, Grid, Paper, Typography } from "@mui/material";
 import { useMemo, useState } from "react"; // useState kept for range
 import { Queries } from "../../Api";
-import { CommonDateRangeSelector, CommonSelect } from "../../Attribute";
+import { CommonButton, CommonDateRangeSelector, CommonSelect } from "../../Attribute";
 import { DateConfig, GenerateOptions } from "../../Utils";
 import { CommonCard } from "../Common";
 import { useAppSelector, useAppDispatch } from "../../Store/hooks";
 import { setBranchFilter } from "../../Store/Slices/DashboardSlice";
+import { OutstandingReportModal } from "./OutstandingReportModal";
+import AssessmentIcon from "@mui/icons-material/Assessment";
 
 const TotalSummary = () => {
   const dispatch = useAppDispatch();
+  const [outstandingOpen, setOutstandingOpen] = useState(false);
   const { user } = useAppSelector((state) => state.auth);
   const { branchFilter } = useAppSelector((state) => state.dashboard);
   const { company } = useAppSelector((state) => state.company);
@@ -73,24 +76,56 @@ const TotalSummary = () => {
           <CommonSelect label="Select Location" options={branchOptions} value={branchFilter} onChange={(v) => dispatch(setBranchFilter(v))} limitTags={1} />
         </Grid>
       )}
+      <Grid size={{ xs: "auto" }}>
+        <CommonButton
+          title="Outstanding Report"
+          variant="contained"
+          color="error"
+          size="small"
+          startIcon={<AssessmentIcon />}
+          onClick={() => setOutstandingOpen(true)}
+        />
+      </Grid>
     </>
   );
 
   return (
-    <CommonCard grid={{ xs: 12, md: 8 }} topContent={topContent}>
-      <Grid container spacing={1.5} p={1.5}>
-        {stats.map((item, index) => (
-          <Grid size={{ xs: 6, sm: 4, lg: 3, xl: 2 }} key={index}>
-            <Paper className={item.color} elevation={0} sx={{ p: 1.5, borderRadius: 2, height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", textAlign: "center" }}>
-              <Typography variant="h6">{isLoading || isFetching ? <CircularProgress color="primary" size={15} /> : formatValue(item.type, data?.data?.[item.type as keyof typeof data.data] ?? 0)}</Typography>{" "}
-              <Typography variant="body2" color="text.secondary">
-                {item.label}
-              </Typography>
-            </Paper>
-          </Grid>
-        ))}
-      </Grid>
-    </CommonCard>
+    <>
+      <CommonCard grid={{ xs: 12, md: 8 }} topContent={topContent}>
+        <Grid container spacing={1.5} p={1.5}>
+          {stats.map((item, index) => {
+            const isClickable = item.type === "toReceive";
+            return (
+              <Grid size={{ xs: 6, sm: 4, lg: 3, xl: 2 }} key={index}>
+                <Paper
+                  onClick={() => isClickable && setOutstandingOpen(true)}
+                  className={`${item.color} ${isClickable ? "cursor-pointer hover:shadow-md transition-shadow" : ""}`}
+                  elevation={0}
+                  sx={{
+                    p: 1.5,
+                    borderRadius: 2,
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    textAlign: "center",
+                  }}
+                >
+                  <Typography variant="h6">
+                    {isLoading || isFetching ? <CircularProgress color="primary" size={15} /> : formatValue(item.type, data?.data?.[item.type as keyof typeof data.data] ?? 0)}
+                  </Typography>{" "}
+                  <Typography variant="body2" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                </Paper>
+              </Grid>
+            );
+          })}
+        </Grid>
+      </CommonCard>
+      {outstandingOpen && <OutstandingReportModal open={outstandingOpen} onClose={() => setOutstandingOpen(false)} />}
+    </>
   );
 };
 

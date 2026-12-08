@@ -62,7 +62,8 @@ const QtyCount = () => {
   const derivedQtyFromAmount = (): number => {
     if (!unitPriceIncludingTax || unitPriceIncludingTax === 0) return 0;
     const amt = parseFloat(amountInput || "0");
-    return Number((amt / unitPriceIncludingTax).toFixed(3));
+    const raw = amt / unitPriceIncludingTax;
+    return isPieces ? Math.max(1, Math.round(raw)) : Number(raw.toFixed(3));
   };
 
   const derivedAmountFromQty = (): string => {
@@ -74,7 +75,7 @@ const QtyCount = () => {
   const clampQty = (val: number) => {
     if (val > maxQty) return maxQty;
     if (val < MIN_QTY) return MIN_QTY;
-    return isPieces ? Math.floor(val) : Number(val.toFixed(3));
+    return isPieces ? Math.max(1, Math.round(val)) : Number(val.toFixed(3));
   };
 
   // ─── QTY mode handlers ───────────────────────
@@ -179,7 +180,7 @@ const QtyCount = () => {
       <div className="space-y-4 p-1">
 
         {/* ── Mode Toggle ── */}
-        {!isPieces && unitPriceIncludingTax > 0 && (
+        {unitPriceIncludingTax > 0 && (
           <div className="flex gap-2 justify-center">
             <CommonButton
               title="By Qty"

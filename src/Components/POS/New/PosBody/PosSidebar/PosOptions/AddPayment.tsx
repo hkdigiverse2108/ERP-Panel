@@ -215,7 +215,7 @@ const AddPayment = () => {
                 {values.voucherType === "expense" && (
                   <>
                     <FormikImageSync activeKey={activeImageKey} clearActiveKey={() => setActiveImageKey(null)} />
-                    <CommonValidationSelect name="partyId" label="Select Party Name" options={GenerateOptions(contactDropdown?.data)} isLoading={contactDropdownLoading} grid={{ xs: 12, sm: 6, md: 4 }} required />
+                    <CommonValidationSelect name="partyId" label="Select Party Name (Optional)" options={GenerateOptions(contactDropdown?.data)} isLoading={contactDropdownLoading} grid={{ xs: 12, sm: 6, md: 4 }} />
                     <CommonValidationTextField name="amount" label="Amount" type="number" grid={{ xs: 12, sm: 6, md: 4 }} required />
                     <CommonValidationDatePicker name="fromDate" label="from Date" grid={{ xs: 12, sm: 6, md: 4 }} />
                     <CommonValidationTextField name="remark" label="Remark" grid={{ xs: 12 }} multiline />

@@ -14,5 +14,6 @@ import ToReceive from "./ToReceive";
 import ToPay from "./ToPay";
 import CategorySales from "./CategorySales";
 import LoginLog from "./LoginLog";
+import { OutstandingReportModal } from "./OutstandingReportModal";
 
-export { Notifications, TotalSummary, CustomersReport, SalesAndPurchase, TopCustomers, Transaction, BestSellingProduct, LeastSellingProduct, TopExpenses, TopCoupons, TodayReceivable, TodayPayable, ToReceive, ToPay, CategorySales, LoginLog };
+export { Notifications, TotalSummary, CustomersReport, SalesAndPurchase, TopCustomers, Transaction, BestSellingProduct, LeastSellingProduct, TopExpenses, TopCoupons, TodayReceivable, TodayPayable, ToReceive, ToPay, CategorySales, LoginLog, OutstandingReportModal };

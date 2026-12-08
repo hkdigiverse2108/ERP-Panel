@@ -30,7 +30,7 @@ const NetAmountCell = ({ row, updateRow }: { row: PosProductDataModal; updateRow
     if (unitPriceIncludingTax > 0) {
       const isPieces = row.uomId?.name === "PIECES";
       const rawQty = desiredAmt / unitPriceIncludingTax;
-      const newQty = isPieces ? Math.round(rawQty) : Number(rawQty.toFixed(3));
+      const newQty = isPieces ? Math.max(1, Math.round(rawQty)) : Number(rawQty.toFixed(3));
       updateRow(row._id, row.variantId, { posQty: newQty });
     }
   };
@@ -48,7 +48,6 @@ const NetAmountCell = ({ row, updateRow }: { row: PosProductDataModal; updateRow
         setIsFocused(false);
         handleUpdate(localVal);
       }}
-      disabled={row.uomId?.name === "PIECES"}
       isCurrency
       currencyDisabled
     />
