@@ -23,6 +23,8 @@ const Notifications = () => {
         return ROUTES.STOCK.BASE;
       case SOCKET_TYPE.ORDER:
         return ROUTES.POS.ORDER_LIST;
+      case SOCKET_TYPE.SALES_ORDER:
+        return ROUTES.SALES_ORDER.BASE;
       default:
         return ROUTES.NOTIFICATION.BASE;
     }

@@ -1,9 +1,11 @@
 import { Box, Grid } from "@mui/material";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useReactToPrint } from "react-to-print";
 import { Mutations, Queries } from "../../../Api";
 import { AdvancedSearch, CalculateGridSummary, CommonActionColumn, CommonBreadcrumbs, CommonCard, CommonDataGrid, CommonDataGridSummaryFooter, CommonDeleteModal, CommonStatsCard } from "../../../Components/Common";
 import { CommonObjectPropertyColumn } from "../../../Components/Common/CommonDataGrid/CommonColumns";
+import SalesOrderReceipt from "../../../Components/Sales/SalesOrder/SalesOrderReceipt";
 import { PAGE_TITLE, ROUTES } from "../../../Constants";
 import { BREADCRUMBS, SALES_ORDER_STATUS_OPTIONS } from "../../../Data";
 import type { AppGridColDef, SalesOrderBase } from "../../../Types";
@@ -28,12 +30,46 @@ const SalesOrder = () => {
   // Filter Data Queries
   const { data: customerData, isLoading: customerDataLoading } = Queries.useGetContactDropdown({ typeFilter: "customer" });
 
-  const allSalesOrder = useMemo(() => salesOrder?.data?.salesOrder_data?.map((salesOrder) => ({ ...salesOrder, id: salesOrder._id })) || [], [salesOrder]);
+  // Printable Sales Order Slip
+  const [printOrderId, setPrintOrderId] = useState<string>("");
+  const { data: singleSalesOrder, isFetching: isPrintOrderFetching } = Queries.useGetSingleSalesOrder(printOrderId, Boolean(printOrderId));
+  const printRef = useRef<HTMLDivElement>(null);
+  const handlePrintSlip = useReactToPrint({
+    contentRef: printRef,
+    documentTitle: singleSalesOrder?.data?.salesOrderNo ? `SalesOrder-${singleSalesOrder.data.salesOrderNo}` : "Sales-Order-Slip",
+    onAfterPrint: () => setPrintOrderId(""),
+  });
+
+  useEffect(() => {
+    if (printOrderId && singleSalesOrder?.data && !isPrintOrderFetching) {
+      const timer = setTimeout(() => {
+        handlePrintSlip();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [printOrderId, singleSalesOrder?.data, isPrintOrderFetching]);
+
+  const allSalesOrder = useMemo(
+    () =>
+      salesOrder?.data?.salesOrder_data?.map((so) => {
+        const net = Number(so.transactionSummary?.netAmount || 0);
+        const paid = Number(so.paidAmount ?? so.advanceAmount ?? 0);
+        const due = Math.max(0, Number((so.balanceAmount ?? net - paid).toFixed(2)));
+        return {
+          ...so,
+          id: so._id,
+          paidAmount: paid,
+          dueAmount: due,
+          paymentStatus: so.paymentStatus || (paid <= 0 ? "unpaid" : due <= 0 ? "paid" : "partial"),
+        };
+      }) || [],
+    [salesOrder],
+  );
   const totalRows = salesOrder?.data?.totalData || 0;
   const summaryData = salesOrder?.data?.summary;
 
   const summary = useMemo(() => {
-    return CalculateGridSummary(allSalesOrder, ["transactionSummary.netAmount", "transactionSummary.taxAmount"]);
+    return CalculateGridSummary(allSalesOrder, ["transactionSummary.netAmount", "transactionSummary.taxAmount", "paidAmount", "dueAmount"]);
   }, [allSalesOrder]);
 
   const handleDeleteBtn = () => {
@@ -48,14 +84,20 @@ const SalesOrder = () => {
     CommonObjectPropertyColumn<SalesOrderBase>("date", "date", [], { headerName: "Sales Order Date", flex: 1, minWidth: 120, type: "date" }),
     CommonObjectPropertyColumn<SalesOrderBase>("dueDate", "dueDate", [], { headerName: "Due Date", flex: 1, minWidth: 120, type: "date" }),
     CommonObjectPropertyColumn<SalesOrderBase>("customerId", "customerId", ["firstName", "lastName"], { headerName: "Customer Name", flex: 1, minWidth: 150 }),
-    CommonObjectPropertyColumn<SalesOrderBase>("transactionSummary.netAmount", "transactionSummary.netAmount", ["netAmount"], { headerName: "Amount", flex: 1, minWidth: 110, isSummary: true }),
+    CommonObjectPropertyColumn<SalesOrderBase>("transactionSummary.netAmount", "transactionSummary.netAmount", ["netAmount"], { headerName: "Net Amount", flex: 1, minWidth: 110, isSummary: true }),
+    { field: "paidAmount", headerName: "Advance / Paid", flex: 1, minWidth: 120, isSummary: true },
+    { field: "dueAmount", headerName: "Due Amount", flex: 1, minWidth: 110, isSummary: true },
+    CommonObjectPropertyColumn<SalesOrderBase>("paymentStatus", "paymentStatus", [], { headerName: "Payment Status", flex: 1, minWidth: 120, type: "status" }),
     CommonObjectPropertyColumn<SalesOrderBase>("transactionSummary.taxAmount", "transactionSummary.taxAmount", ["taxAmount"], { headerName: "Tax Amount", flex: 1, minWidth: 110, isSummary: true }),
-    CommonObjectPropertyColumn<SalesOrderBase>("status", "status", [], { headerName: "Status", flex: 1, minWidth: 200, type: "status" }),
+    CommonObjectPropertyColumn<SalesOrderBase>("status", "status", [], { headerName: "Status", flex: 1, minWidth: 160, type: "status" }),
     CommonObjectPropertyColumn<SalesOrderBase>("createdBy", "createdBy", ["fullName", "userType"], { headerName: "Created By", flex: 1, minWidth: 150, type: "createdBy" }),
 
     CommonActionColumn({
       active: (row) => editSalesOrder({ salesOrderId: row?._id, isActive: !row.isActive }),
       editRoute: ROUTES.SALES_ORDER.ADD_EDIT,
+      onPrint: {
+        handlePrint: (row) => row?._id && setPrintOrderId(row._id),
+      },
       onDelete: (row) => setRowToDelete({ _id: row?._id }),
     }),
   ];
@@ -106,6 +148,9 @@ const SalesOrder = () => {
           <CommonDataGrid {...CommonDataGridOption} />
         </CommonCard>
         <CommonDeleteModal open={Boolean(rowToDelete)} itemName={rowToDelete?.title} onClose={() => setRowToDelete(null)} onConfirm={() => handleDeleteBtn()} />
+        <div className="print-only hidden">
+          {singleSalesOrder?.data && <SalesOrderReceipt ref={printRef} order={singleSalesOrder.data} />}
+        </div>
       </Box>
     </>
   );

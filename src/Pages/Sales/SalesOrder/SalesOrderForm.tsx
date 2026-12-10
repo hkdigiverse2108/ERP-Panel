@@ -1,13 +1,14 @@
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Typography } from "@mui/material";
 import { Form, Formik, type FormikHelpers } from "formik";
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Mutations } from "../../../Api";
+import { Mutations, Queries } from "../../../Api";
+import { CommonValidationSelect, CommonValidationTextField } from "../../../Attribute";
 import { CommonBottomActionBar, CommonBreadcrumbs, CommonCard, CommonSummaryWatcher, CommonAdditionalChargeSection } from "../../../Components/Common";
 import { PAGE_TITLE, ROUTES } from "../../../Constants";
-import { BREADCRUMBS } from "../../../Data";
+import { BREADCRUMBS, PAYMENT_MODE, POS_PAYMENT_METHOD } from "../../../Data";
 import type { AdditionalChargeItem, SalesOrderFormValues, SalesOrderItem } from "../../../Types";
-import { DateConfig, GetChangedFields, RemoveEmptyFields } from "../../../Utils";
+import { DateConfig, GenerateOptions, GetChangedFields, RemoveEmptyFields } from "../../../Utils";
 import { usePagePermission } from "../../../Utils/Hooks";
 import { SalesOrderFormSchema } from "../../../Utils/ValidationSchemas";
 import { SalesOrderDetails, SalesOrderTabs } from "../../../Components/Sales";
@@ -73,7 +74,12 @@ const SalesOrderForm = () => {
     selectedEstimateId: (typeof (data?.estimateId || data?.selectedEstimateId || data?.estimate || data?.estimate_id || data?.selected_estimate_id) === "object" ? (data?.estimateId || data?.selectedEstimateId || data?.estimate || data?.estimate_id || data?.selected_estimate_id)?._id : data?.estimateId || data?.selectedEstimateId || data?.estimate || data?.estimate_id || data?.selected_estimate_id) || "",
     estimateNo: data?.estimateNo || data?.estimateId?.estimateNo || data?.estimate?.estimateNo || "",
     notes: data?.notes || "",
+    advanceAmount: data?.advanceAmount ?? data?.paidAmount ?? 0,
+    paymentMode: data?.paymentMode || "cash",
+    bankId: typeof data?.bankId === "object" ? data?.bankId?._id : data?.bankId || "",
   };
+
+  const { data: bankDropdown, isLoading: bankDropdownLoading } = Queries.useGetBankDropdown();
 
   const { mutate: addSalesOrder, isPending: isAddLoading } = Mutations.useAddSalesOrder();
   const { mutate: editSalesOrder, isPending: isEditLoading } = Mutations.useEditSalesOrder();
@@ -147,11 +153,17 @@ const SalesOrderForm = () => {
           totalAmount: Number(r.totalAmount || 0),
         })),
       transactionSummary: getCalculatedSummary(values),
+      advanceAmount: Number(values.advanceAmount || 0),
+      paymentMode: values.paymentMode || "cash",
+      bankId: Number(values.advanceAmount || 0) > 0 && values.paymentMode !== POS_PAYMENT_METHOD.CASH ? values.bankId || undefined : undefined,
     };
 
-    const handleSuccess = () => {
+    const handleSuccess = (res: any) => {
       if (_submitAction === "saveAndNew") {
         resetForm();
+      } else if (_submitAction === "saveAndPrint") {
+        const orderId = res?.data?._id || data?._id;
+        navigate(ROUTES.SALES_ORDER.BASE, { state: { printOrderId: orderId } });
       } else {
         navigate(ROUTES.SALES_ORDER.BASE);
       }
@@ -170,7 +182,11 @@ const SalesOrderForm = () => {
       <CommonBreadcrumbs title={PAGE_TITLE.SALES.SALES_ORDER[pageMode]} maxItems={3} breadcrumbs={BREADCRUMBS.SALES_ORDER[pageMode]} />
       <Box sx={{ p: { xs: 2, md: 3 }, mb: 8 }}>
         <Formik<SalesOrderFormValues> initialValues={initialValues} validationSchema={SalesOrderFormSchema} onSubmit={handleSubmit} enableReinitialize={isEditing} validateOnMount>
-          {({ setFieldValue, dirty, isValid, resetForm }) => (
+          {({ setFieldValue, dirty, isValid, resetForm, values }) => {
+            const netAmount = Number(values.transactionSummary?.netAmount || 0);
+            const advanceAmt = Math.max(0, Number(values.advanceAmount || 0));
+            const balanceAmt = Math.max(0, Number((netAmount - advanceAmt).toFixed(2)));
+            return (
             <>
               <Form noValidate>
                 <CommonSummaryWatcher summaryKey="transactionSummary" priceKey="price" hasAdditionalCharges />
@@ -187,6 +203,52 @@ const SalesOrderForm = () => {
                     <CommonCard grid={{ xs: 12 }} hideDivider>
                       <CommonAdditionalChargeSection />
                     </CommonCard>
+
+                    <CommonCard title="Advance Payment (Optional)" grid={{ xs: 12 }}>
+                      <Grid container spacing={2} sx={{ p: 2, alignItems: "center" }}>
+                        <CommonValidationTextField
+                          name="advanceAmount"
+                          label="Advance Amount"
+                          type="number"
+                          isCurrency
+                          currencyDisabled
+                          grid={{ xs: 12, md: 3 }}
+                        />
+                        {advanceAmt > 0 && (
+                          <CommonValidationSelect
+                            name="paymentMode"
+                            label="Payment Mode"
+                            options={PAYMENT_MODE}
+                            grid={{ xs: 12, md: 3 }}
+                          />
+                        )}
+                        {advanceAmt > 0 && values.paymentMode !== POS_PAYMENT_METHOD.CASH && (
+                          <CommonValidationSelect
+                            name="bankId"
+                            label="Bank"
+                            isLoading={bankDropdownLoading}
+                            options={GenerateOptions(bankDropdown?.data)}
+                            grid={{ xs: 12, md: 3 }}
+                          />
+                        )}
+                        <Grid size={{ xs: 12, md: advanceAmt > 0 ? (values.paymentMode !== POS_PAYMENT_METHOD.CASH ? 3 : 6) : 9 }}>
+                          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3, justifyContent: { xs: "flex-start", md: "flex-end" } }}>
+                            <Box>
+                              <Typography variant="caption" color="text.secondary">Net Amount</Typography>
+                              <Typography variant="subtitle1" fontWeight={700}>₹{netAmount.toFixed(2)}</Typography>
+                            </Box>
+                            <Box>
+                              <Typography variant="caption" color="text.secondary">Advance Paid</Typography>
+                              <Typography variant="subtitle1" fontWeight={700} color="success.main">₹{advanceAmt.toFixed(2)}</Typography>
+                            </Box>
+                            <Box>
+                              <Typography variant="caption" color="text.secondary">Balance Due</Typography>
+                              <Typography variant="subtitle1" fontWeight={700} color={balanceAmt > 0 ? "error.main" : "success.main"}>₹{balanceAmt.toFixed(2)}</Typography>
+                            </Box>
+                          </Box>
+                        </Grid>
+                      </Grid>
+                    </CommonCard>
                   </Box>
 
                   <CommonBottomActionBar save={isEditing} clear={!isEditing} disabled={!dirty || !isValid} isLoading={isEditLoading || isAddLoading} onClear={() => (isEditing ? navigate(-1) : resetForm({ values: initialValues }))} onSave={() => setFieldValue("_submitAction", "save")} onSaveAndNew={() => setFieldValue("_submitAction", "saveAndNew")} />
@@ -194,7 +256,8 @@ const SalesOrderForm = () => {
               </Form>
               <CustomerForm onSuccess={(id) => setFieldValue("customerId", id)} />
             </>
-          )}
+            );
+          }}
         </Formik>
       </Box>
     </>

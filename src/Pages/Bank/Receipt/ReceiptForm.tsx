@@ -32,7 +32,7 @@ const ReceiptForm = () => {
     paymentType: data?.paymentType || "advance",
     partyId: data?.partyId?._id || "",
     bankId: data?.bankId?._id || data?.bankId || "",
-    posOrderId: data?.posOrderId?._id || data?.posOrderId || data?.invoiceId?._id || data?.invoiceId || "",
+    posOrderId: data?.posOrderId?._id || data?.posOrderId || data?.invoiceId?._id || data?.invoiceId || data?.salesOrderId?._id || data?.salesOrderId || "",
     paymentMode: data?.paymentMode || "cash",
     date: data?.date || null,
     amount: data?.amount || 0,
@@ -62,10 +62,11 @@ const ReceiptForm = () => {
     const payload = {
       ...rest,
       ...(rest.docType === "INVOICE" && { invoiceId: rest.posOrderId }),
+      ...(rest.docType === "SALES_ORDER" && { salesOrderId: rest.posOrderId }),
       ...(rest.docType === "POS_ORDER" && { posOrderId: rest.posOrderId }),
     };
     if (values.paymentMode?.toLowerCase() === "cash") delete payload.bankId;
-    if (rest.docType === "INVOICE") delete payload.posOrderId;
+    if (rest.docType === "INVOICE" || rest.docType === "SALES_ORDER") delete payload.posOrderId;
     delete payload.docType;
     const handleSuccess = () => {
       if (_submitAction === "saveAndNew") resetForm();

@@ -203,6 +203,21 @@ const InvoiceDetails = ({ isEditing = false }: { isEditing?: boolean }) => {
         {values.createdFrom === "sales-order" && <CommonValidationSelect name="selectedSalesOrderId" label="Reference Sales Order" options={salesOrderOptions} multiple={true} disabled={isEditing || !values.customerId || !values.customerId} isLoading={isSalesOrderLoading || isSalesOrderFetching} grid={{ xs: 12, md: 4 }} />}
 
         {values.createdFrom === "delivery-challan" && <CommonValidationSelect name="selectedDeliveryChallanId" label="Reference Delivery Challan" options={deliveryChallanOptions} multiple={true} disabled={isEditing || !values.customerId || !values.customerId} isLoading={isDeliveryChallanLoading || isDeliveryChallanFetching} grid={{ xs: 12, md: 4 }} />}
+
+        {(() => {
+          const selectedOrders = (salesOrderData?.data || []).filter((so: any) => values.selectedSalesOrderId?.includes(so._id));
+          const totalAdvance = selectedOrders.reduce((sum: number, so: any) => sum + Number(so.paidAmount ?? so.advanceAmount ?? 0), 0);
+          if (totalAdvance <= 0 || isEditing) return null;
+          return (
+            <Grid size={{ xs: 12 }}>
+              <Box sx={{ p: 1.5, borderRadius: 1, bgcolor: "success.light", color: "success.contrastText", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <Typography variant="body2" fontWeight={600}>
+                  Advance of ₹{totalAdvance.toFixed(2)} from selected Sales Order(s) will be automatically adjusted against this Invoice.
+                </Typography>
+              </Box>
+            </Grid>
+          );
+        })()}
       </Grid>
 
       <Grid

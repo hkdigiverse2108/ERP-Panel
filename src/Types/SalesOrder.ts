@@ -43,6 +43,12 @@ export interface SalesOrderFormValues {
   selectedEstimateId?: string;
   estimateNo?: string;
   notes?: string;
+  advanceAmount?: number;
+  paidAmount?: number;
+  balanceAmount?: number;
+  paymentStatus?: string;
+  paymentMode?: string;
+  bankId?: string;
   _submitAction?: string;
 }
 

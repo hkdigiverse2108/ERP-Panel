@@ -11,6 +11,7 @@ export const SOCKET_TYPE = {
   STOCK_TRANSFER: "stockTransfer",
   STOCK: "stock",
   ORDER: "order",
+  SALES_ORDER: "salesOrder",
 };
 
 export type SocketEventKey = keyof typeof SOCKET_EVENTS;
